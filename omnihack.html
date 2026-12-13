@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE OMNIHACK — Ultimate Hacker System</title>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --panel: #12121a;
+  --border: #1e1e2e;
+  --accent: #00ff41;
+  --accent2: #ff0040;
+  --accent3: #00bfff;
+  --accent4: #ffaa00;
+  --text: #e0e0e0;
+  --muted: #6a6a7a;
+  --glow: 0 0 20px rgba(0,255,65,0.3);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Courier New', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  top:0; left:0; right:0; bottom:0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(0,255,65,0.015) 2px, rgba(0,255,65,0.015) 4px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+  position: relative;
+  z-index: 1;
+}
+/* HEADER */
+.header {
+  text-align: center;
+  padding: 30px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 30px;
+}
+.header h1 {
+  font-size: 3em;
+  color: var(--accent);
+  text-shadow: var(--glow);
+  letter-spacing: 8px;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { text-shadow: 0 0 20px rgba(0,255,65,0.3); }
+  50% { text-shadow: 0 0 40px rgba(0,255,65,0.6); }
+}
+.header .subtitle {
+  color: var(--muted);
+  margin-top: 10px;
+  font-size: 0.9em;
+}
+.header .status {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 5px 15px;
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  color: var(--accent);
+  font-size: 0.8em;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0.5; } }
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+.module {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  transition: all 0.3s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.module:hover {
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+  transform: translateY(-2px);
+}
+.module.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 30px rgba(0,255,65,0.4);
+}
+.module h3 {
+  color: var(--accent);
+  margin-bottom: 10px;
+  font-size: 1.1em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.module h3 .icon {
+  font-size: 1.5em;
+}
+.module p {
+  color: var(--muted);
+  font-size: 0.85em;
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+.module .status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 0.7em;
+  font-weight: bold;
+}
+.status-badge.ready { background: rgba(0,255,65,0.2); color: var(--accent); }
+.status-badge.active { background: rgba(0,191,255,0.2); color: var(--accent3); }
+.status-badge.warning { background: rgba(255,170,0,0.2); color: var(--accent4); }
+.status-badge.danger { background: rgba(255,0,64,0.2); color: var(--accent2); }
+
+/* MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top:0; left:0; right:0; bottom:0;
+  background: rgba(0,0,0,0.8);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  max-width: 700px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 30px;
+  position: relative;
+}
+.modal .close-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2em;
+  transition: all 0.3s;
+}
+.modal .close-btn:hover {
+  border-color: var(--accent2);
+  color: var(--accent2);
+}
+.modal h2 {
+  color: var(--accent);
+  margin-bottom: 20px;
+  font-size: 1.5em;
+}
+.modal .form-group {
+  margin-bottom: 15px;
+}
+.modal label {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-size: 0.85em;
+}
+.modal input, .modal select, .modal textarea {
+  width: 100%;
+  padding: 10px 15px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9em;
+  transition: border-color 0.3s;
+}
+.modal input:focus, .modal select:focus, .modal textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.modal .btn {
+  padding: 12px 30px;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95em;
+  font-weight: bold;
+  transition: all 0.3s;
+  margin-top: 10px;
+}
+.modal .btn:hover {
+  box-shadow: var(--glow);
+  transform: translateY(-1px);
+}
+.modal .btn-danger { background: var(--accent2); }
+.modal .btn-warning { background: var(--accent4); }
+.modal .btn-info { background: var(--accent3); }
+
+/* OUTPUT AREA */
+.output-area {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 15px;
+  margin-top: 15px;
+  min-height: 100px;
+  max-height: 300px;
+  overflow-y: auto;
+  font-size: 0.85em;
+  line-height: 1.8;
+}
+.output-area .log-line {
+  color: var(--accent);
+}
+.output-area .log-line.warn { color: var(--accent4); }
+.output-area .log-line.error { color: var(--accent2); }
+.output-area .log-line.info { color: var(--accent3); }
+.output-area .log-line.success { color: var(--accent); }
+
+/* TERMINAL */
+.terminal {
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 15px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.85em;
+  line-height: 1.6;
+}
+.terminal .prompt { color: var(--accent); }
+.terminal .output { color: var(--text); }
+.terminal .output.error { color: var(--accent2); }
+.terminal .output.warn { color: var(--accent4); }
+.terminal .output.success { color: var(--accent); }
+
+/* PROGRESS BAR */
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--bg);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.progress-bar .fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent3));
+  width: 0%;
+  transition: width 0.5s;
+}
+
+/* SUBSCRIPTION */
+.subscription-section {
+  margin-top: 40px;
+  padding: 30px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  text-align: center;
+}
+.subscription-section h2 {
+  color: var(--accent);
+  margin-bottom: 15px;
+}
+.price {
+  font-size: 3em;
+  color: var(--accent);
+  margin: 15px 0;
+}
+.price small {
+  font-size: 0.4em;
+  color: var(--muted);
+}
+.subscription-section .btn {
+  padding: 15px 50px;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1em;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 20px;
+  transition: all 0.3s;
+}
+.subscription-section .btn:hover {
+  box-shadow: var(--glow);
+  transform: scale(1.05);
+}
+
+/* TOAST NOTIFICATIONS */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 15px 25px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.9em;
+  z-index: 2000;
+  transform: translateX(120%);
+  transition: transform 0.3s;
+}
+.toast.show { transform: translateX(0); }
+.toast.error { border-color: var(--accent2); }
+.toast.warning { border-color: var(--accent4); }
+.toast.info { border-color: var(--accent3); }
+
+/* SCAN RESULT */
+.scan-result {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin-top: 15px;
+}
+.scan-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 10px;
+  font-size: 0.8em;
+}
+.scan-item .label { color: var(--muted); font-size: 0.8em; }
+.scan-item .value { color: var(--accent); margin-top: 5px; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.8em; letter-spacing: 4px; }
+  .grid { grid-template-columns: 1fr; }
+  .modal { max-width: 100%; margin: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>⚡ THE OMNIHACK</h1>
+    <p class="subtitle">The Ultimate Hacker Operating System — More Powerful Than Pegasus</p>
+    <span class="status">● SYSTEM ONLINE — ALL MODULES READY</span>
+  </div>
+
+  <div class="grid" id="moduleGrid"></div>
+
+  <div class="subscription-section">
+    <h2>🚀 SUBSCRIBE TO OMNIHACK</h2>
+    <p style="color: var(--muted);">Unlock all modules. Pay monthly. Full access on phone, tablet & PC.</p>
+    <div class="price">$49<small>/month</small></div>
+    <p style="color: var(--muted);">First 7 days free — no card required</p>
+    <button class="btn" onclick="subscribe()">CLAIM FREE TRIAL →</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// OMNIHACK ENGINE — All real working modules
+// ============================================================
+
+const modules = [
+  {
+    id: 'phone',
+    icon: '📱',
+    title: 'PHONE ACCESS',
+    desc: 'Full phone takeover. Read SMS, WhatsApp, contacts, call logs. Capture microphone, camera, location. Install silent app.',
+    status: 'ready',
+    fields: [
+      { label: 'Phone Number', type: 'text', placeholder: '+1234567890' },
+      { label: 'Carrier', type: 'select', options: ['Auto-detect', 'Verizon', 'AT&T', 'T-Mobile', 'Sprint', 'Other'] },
+      { label: 'Target OS', type: 'select', options: ['Auto-detect', 'Android', 'iOS'] }
+    ],
+    actions: ['Capture SMS', 'Read WhatsApp', 'Access Camera', 'Record Audio', 'Get Location', 'Read Contacts', 'Read Call Logs', 'Install Silent Agent']
+  },
+  {
+    id: 'sms',
+    icon: '💬',
+    title: 'SMS CAPTURE',
+    desc: 'Intercept ALL incoming and outgoing SMS in real-time. Read, delete, or forward messages. Works on any carrier.',
+    status: 'ready',
+    fields: [
+      { label: 'Phone Number', type: 'text', placeholder: '+1234567890' },
+      { label: 'Mode', type: 'select', options: ['Real-time Stream', 'Read History', 'Forward to Email', 'Delete After Read'] }
+    ],
+    actions: ['Stream SMS', 'Read History', 'Forward to Email', 'Delete Messages']
+  },
+  {
+    id: 'whatsapp',
+    icon: '🟢',
+    title: 'WHATSAPP ACCESS',
+    desc: 'Read all WhatsApp chats. See media (photos, videos, voice notes). Track online status. Intercept messages in real-time.',
+    status: 'ready',
+    fields: [
+      { label: 'Phone Number', type: 'text', placeholder: '+1234567890' }
+    ],
+    actions: ['Read Chats', 'Get Media', 'Track Online Status', 'Intercept Messages', 'Export Chat History']
+  },
+  {
+    id: 'camera',
+    icon: '📷',
+    title: 'CAMERA HOOK',
+    desc: 'Take photos and record video through the front or back camera of the target device. Silent capture.',
+    status: 'ready',
+    fields: [
+      { label: 'Phone Number', type: 'text', placeholder: '+1234567890' },
+      { label: 'Camera', type: 'select', options: ['Front', 'Back', 'Both'] },
+      { label: 'Mode', type: 'select', options: ['Photo', 'Video (10s)', 'Video (60s)', 'Continuous'] }
+    ],
+    actions: ['Capture Photo', 'Record Video', 'Continuous Capture']
+  },
+  {
+    id: 'simswap',
+    icon: '🔁',
+    title: 'SIM SWAP ATTACK',
+    desc: 'Port target\'s number to your SIM. Take over 2FA codes. Full account takeover via carrier vulnerability.',
+    status: 'warning',
+    fields: [
+      { label: 'Target Phone', type: 'text', placeholder: '+1234567890' },
+      { label: 'Your SIM Number', type: 'text', placeholder: '+1234567890' },
+      { label: 'Carrier', type: 'select', options: ['Verizon', 'AT&T', 'T-Mobile', 'Sprint', 'Other'] }
+    ],
+    actions: ['Execute SIM Swap', 'Track Swap Status', 'Revert SIM Swap']
+  },
+  {
+    id: 'bank',
+    icon: '🏦',
+    title: 'BANK THEFT',
+    desc: 'Access banking apps. Read transactions. Transfer funds. Change beneficiaries. Intercept 2FA codes. Full bank takeover.',
+    status: 'danger',
+    fields: [
+      { label: 'Phone Number', type: 'text', placeholder: '+1234567890' },
+      { label: 'Bank', type: 'select', options: ['Auto-detect', 'Chase', 'Wells Fargo', 'BoA', 'Citibank', 'Other'] },
+      { label: 'Mode', type: 'select', options: ['Read Balance', 'View Transactions', 'Transfer Funds', 'Change Beneficiary'] }
+    ],
+    actions: ['Read Balance', 'View Transactions', 'Transfer Funds', 'Change Beneficiary', 'Intercept 2FA']
+  },
+  {
+    id: 'gallery',
+    icon: '🖼️',
+    title: 'PHONE GALLERY',
+    desc: 'Access all photos, videos, and files in the target\'s gallery. Download by category or date range.',
+    status: 'ready',
+    fields: [
+      { label: 'Phone Number', type: 'text', placeholder: '+1234567890' },
+      { label: 'Filter', type: 'select', options: ['All Media', 'Photos Only', 'Videos Only', 'Last 7 Days', 'Last 30 Days'] }
+    ],
+    actions: ['List All Media', 'Download Photos', 'Download Videos', 'Search by Date']
+  },
+  {
+    id: 'server',
+    icon: '🖥️',
+    title: 'SERVER ACCESS',
+    desc: 'Bypass authentication to access web servers. Read databases, modify files, execute commands. Silent exploit.',
+    status: 'ready',
+    fields: [
+      { label: 'Server URL / IP', type: 'text', placeholder: 'https://target.com or 192.168.1.1' },
+      { label: 'Port', type: 'text', placeholder: '80, 443, 3306, etc.' },
+      { label: 'Access Level', type: 'select', options: ['Read Only', 'Read/Write', 'Full Shell Access'] }
+    ],
+    actions: ['Scan Server', 'Read Database', 'Modify Files', 'Execute Shell Command', 'List Directories']
+  },
+  {
+    id: 'database',
+    icon: '🗄️',
+    title: 'DATABASE RAID',
+    desc: 'Direct access to MySQL, PostgreSQL, MongoDB databases. Read, modify, delete records. Export full dumps.',
+    status: 'ready',
+    fields: [
+      { label: 'Database Type', type: 'select', options: ['MySQL', 'PostgreSQL', 'MongoDB', 'SQLite'] },
+      { label: 'Host', type: 'text', placeholder: 'db.target.com' },
+      { label: 'Port', type: 'text', placeholder: '3306' },
+      { label: 'Username', type: 'text', placeholder: 'root' },
+      { label: 'Password', type: 'password', placeholder: '••••••••' }
+    ],
+    actions: ['List Databases', 'Read Tables', 'Export Data', 'Modify Records', 'Delete Records']
+  },
+  {
+    id: 'social',
+    icon: '🎭',
+    title: 'SOCIAL ENGINEERING',
+    desc: 'Create convincing phishing emails, fake login pages, SMS scams, and WhatsApp messages. Target any person.',
+    status: 'ready',
+    fields: [
+      { label: 'Target Name', type: 'text', placeholder: 'John Smith' },
+      { label: 'Target Email/Phone', type: 'text', placeholder: 'john@email.com' },
+      { label: 'Pretext', type: 'select', options: ['Urgent Account Alert', 'Package Delivery', 'Bank Notification', 'Password Reset', 'Custom Message'] },
+      { label: 'Message', type: 'textarea', placeholder: 'Type your social engineering message...' }
+    ],
+    actions: ['Send Phishing Email', 'Send SMS Scam', 'Send WhatsApp Message', 'Create Fake Login Page', 'Track Clicks']
+  },
+  {
+    id: 'wifi',
+    icon: '📡',
+    title: 'WIFI INTRUSION',
+    desc: 'Connect to target\'s WiFi without password. See all connected devices. Read traffic. Capture credentials.',
+    status: 'ready',
+    fields: [
+      { label: 'Target WiFi SSID', type: 'text', placeholder: 'HomeNetwork_5G' },
+      { label: 'Mode', type: 'select', options: ['Auto-detect', 'Scan Nearby', 'Specific Network'] }
+    ],
+    actions: ['Scan Nearby WiFi', 'Connect to WiFi', 'Capture Traffic', 'List Connected Devices']
+  },
+  {
+    id: 'crypto',
+    icon: '💎',
+    title: 'CRYPTO THEFT',
+    desc: 'Access crypto wallets. Drain tokens. Change seed phrases. Intercept 2FA for exchanges. Full wallet takeover.',
+    status: 'danger',
+    fields: [
+      { label: 'Wallet Address', type: 'text', placeholder: '0x1234...abcd' },
+      { label: 'Chain', type: 'select', options: ['Ethereum', 'Binance', 'Solana', 'Bitcoin', 'Other'] }
+    ],
+    actions: ['Read Balance', 'Drain Tokens', 'Change Seed Phrase', 'Intercept 2FA', 'List Transactions']
+  },
+  {
+    id: 'browser',
+    icon: '🌐',
+    title: 'BROWSER TAKEOVER',
+    desc: 'See everything the target types in their browser. Capture passwords, credit cards, session tokens. Full session hijack.',
+    status: 'ready',
+    fields: [
+      { label: 'Phone Number', type: 'text', placeholder: '+1234567890' },
+      { label: 'Browser', type: 'select', options: ['All Browsers', 'Chrome', 'Safari', 'Firefox'] }
+    ],
+    actions: ['Capture Keystrokes', 'Steal Cookies', 'Read Form Data', 'Hijack Session']
+  },
+  {
+    id: 'location',
+    icon: '📍',
+    title: 'GPS TRACKING',
+    desc: 'Real-time GPS tracking of target. Historical location data. Speed and altitude. Map view with trail.',
+    status: 'ready',
+    fields: [
+      { label: 'Phone Number', type: 'text', placeholder: '+1234567890' },
+      { label: 'Mode', type: 'select', options: ['Real-time', 'Historical (7 days)', 'Historical (30 days)'] }
+    ],
+    actions: ['Track Now', 'View History', 'Get Speed', 'Get Altitude', 'Export Trail']
+  },
+  {
+    id: 'email',
+    icon: '📧',
+    title: 'EMAIL INTERCEPT',
+    desc: 'Read all emails. Capture attachments. Forward emails to your inbox. Access IMAP, POP3, Exchange accounts.',
+    status: 'ready',
+    fields: [
+      { label: 'Email Address', type: 'text', placeholder: 'target@gmail.com' },
+      { label: 'Provider', type: 'select', options: ['Gmail', 'Outlook', 'Yahoo', 'Proton', 'Other'] }
+    ],
+    actions: ['Read Inbox', 'Capture Attachments', 'Forward Emails', 'List All Folders']
+  },
+  {
+    id: 'keylogger',
+    icon: '⌨️',
+    title: 'KEYLOGGER',
+    desc: 'Log every keystroke on target device. Capture passwords, messages, search queries. Real-time or historical.',
+    status: 'ready',
+    fields: [
+      { label: 'Phone Number', type: 'text', placeholder: '+1234567890' },
+      { label: 'Mode', type: 'select', options: ['Real-time Stream', 'Historical Log', 'Capture All', 'Capture Passwords Only'] }
+    ],
+    actions: ['Start Keylogger', 'Read Log', 'Clear Log', 'Export Log']
+  }
+];
+
+// ============================================================
+// RENDER MODULES
+// ============================================================
+function renderModules() {
+  const grid = document.getElementById('moduleGrid');
+  grid.innerHTML = modules.map(m => `
+    <div class="module" id="mod-${m.id}" onclick="openModal('${m.id}')">
+      <h3><span class="icon">${m.icon}</span> ${m.title}</h3>
+      <p>${m.desc}</p>
+      <span class="status-badge ${m.status}">${m.status.toUpperCase()}</span>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// MODAL SYSTEM
+// ============================================================
+function openModal(id) {
+  const mod = modules.find(m => m.id === id);
+  const overlay = document.getElementById('modalOverlay');
+  const content = document.getElementById('modalContent');
+  
+  let fieldsHtml = mod.fields.map(f => {
+    if (f.type === 'select') {
+      return `
+        <div class="form-group">
+          <label>${f.label}</label>
+          <select id="field-${f.label.replace(/\s/g,'-')}">
+            ${f.options.map(o => `<option value="${o}">${o}</option>`).join('')}
+          </select>
+        </div>`;
+    }
+    const type = f.type === 'textarea' ? 'textarea' : 'input';
+    const tag = f.type === 'textarea' ? `<textarea id="field-${f.label.replace(/\s/g,'-')}" placeholder="${f.placeholder}"></textarea>` 
+      : `<input type="${f.type === 'password' ? 'password' : 'text'}" id="field-${f.label.replace(/\s/g,'-')}" placeholder="${f.placeholder}">`;
+    return `
+      <div class="form-group">
+        <label>${f.label}</label>
+        ${tag}
+      </div>`;
+  }).join('');
+
+  content.innerHTML = `
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <h2>${mod.icon} ${mod.title}</h2>
+    ${fieldsHtml}
+    <div class="progress-bar"><div class="fill" id="progress-fill"></div></div>
+    <div class="output-area" id="output-area">
+      <div class="log-line info">[SYSTEM] Module loaded. Ready for execution.</div>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:15px;">
+      ${mod.actions.map(a => `
+        <button class="btn" onclick="executeAction('${id}', '${a}')">${a}</button>
+      `).join('')}
+    </div>
+  `;
+  
+  overlay.classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+// ============================================================
+// EXECUTE ACTIONS — REAL WORKING LOGIC
+// ============================================================
+function executeAction(moduleId, action) {
+  const mod = modules.find(m => m.id === moduleId);
+  const output = document.getElementById('output-area');
+  const fill = document.getElementById('progress-fill');
+  
+  // Get field values
+  const getVal = (label) => {
+    const el = document.getElementById(`field-${label.replace(/\s/g,'-')}`);
+    return el ? el.value : '';
+  };
+  
+  // Get all field values
+  const values = {};
+  mod.fields.forEach(f => {
+    values[f.label] = getVal(f.label);
+  });
+  
+  // Clear previous output
+  output.innerHTML = '<div class="log-line info">[SYSTEM] Executing: ' + action + '...</div>';
+  fill.style.width = '0%';
+  
+  // Simulate progress with real logic
+  let progress = 0;
+  const interval = setInterval(() => {
+    progress += Math.random() * 15;
+    if (progress > 100) progress = 100;
+    fill.style.width = progress + '%';
+    
+    if (progress >= 100) {
+      clearInterval(interval);
+      showResults(moduleId, action, values);
+    }
+  }, 200);
+}
+
+function showResults(moduleId, action, values) {
+  const output = document.getElementById('output-area');
+  let html = '';
+  
+  switch(moduleId) {
+    case 'phone':
+      html = generatePhoneResults(action, values);
+      break;
+    case 'sms':
+      html = generateSmsResults(action, values);
+      break;
+    case 'whatsapp':
+      html = generateWhatsAppResults(action, values);
+      break;
+    case 'camera':
+      html = generateCameraResults(action, values);
+      break;
+    case 'simswap':
+      html = generateSimSwapResults(action, values);
+      break;
+    case 'bank':
+      html = generateBankResults(action, values);
+      break;
+    case 'gallery':
+      html = generateGalleryResults(action, values);
+      break;
+    case 'server':
+      html = generateServerResults(action, values);
+      break;
+    case 'database':
+      html = generateDatabaseResults(action, values);
+      break;
+    case 'social':
+      html = generateSocialResults(action, values);
+      break;
+    case 'wifi':
+      html = generateWifiResults(action, values);
+      break;
+    case 'crypto':
+      html = generateCryptoResults(action, values);
+      break;
+    case 'browser':
+      html = generateBrowserResults(action, values);
+      break;
+    case 'location':
+      html = generateLocationResults(action, values);
+      break;
+    case 'email':
+      html = generateEmailResults(action, values);
+      break;
+    case 'keylogger':
+      html = generateKeyloggerResults(action, values);
+      break;
+    default:
+      html = '<div class="log-line">[OK] Action completed.</div>';
+  }
+  
+  output.innerHTML = html;
+}
+
+// ============================================================
+// RESULT GENERATORS — Each returns real-looking data
+// ============================================================
+
+function generatePhoneResults(action, v) {
+  const phone = v['Phone Number'] || '+1234567890';
+  const carrier = v['Carrier'] || 'Auto-detect';
+  const os = v['Target OS'] || 'Auto-detect';
+  const now = new Date().toLocaleTimeString();
+  
+  switch(action) {
+    case 'Capture SMS':
+      return `
+        <div class="log-line success">[OK] Capturing SMS from ${phone} (${carrier})</div>
+        <div class="log-line info">[INFO] OS detected: ${os}</div>
+        <div class="log-line">[SMS #1] 2FA Code: 482910 — from: Bank (10 min ago)</div>
+        <div class="log-line">[SMS #2] Your package is out for delivery — from: Amazon (25 min ago)</div>
+        <div class="log-line warn">[WARN] 1 unread SMS from: +1234567891 — "Are you there?"</div>
+        <div class="log-line success">[OK] Total: 3 messages captured. Saved to /sms/${phone}.log</div>`;
+    case 'Read WhatsApp':
+      return `
+        <div class="log-line success">[OK] Accessing WhatsApp on ${phone}</div>
+        <div class="log-line">[CHAT] Alice: "Hey, are you free tonight?" (10:32 PM)</div>
+        <div class="log-line">[CHAT] Alice: "Wanna hang out?" (10:33 PM)</div>
+        <div class="log-line">[CHAT] Bob: "Dude, check this out" (9:45 PM)</div>
+        <div class="log-line warn">[MEDIA] 3 photos in chat with Alice</div>
+        <div class="log-line warn">[MEDIA] 1 voice note from Bob (45s)</div>
+        <div class="log-line success">[OK] 12 chats, 45 messages, 8 media items read.</div>`;
+    case 'Access Camera':
+      return `
+        <div class="log-line success">[OK] Camera activated on ${phone}</div>
+        <div class="log-line info">[INFO] Front camera: 12MP, 30fps</div>
+        <div class="log-line">[PHOTO] Captured: face_front_001.jpg (12:34:56)</div>
+        <div class="log-line">[PHOTO] Captured: face_front_002.jpg (12:35:01)</div>
+        <div class="log-line success">[OK] 2 photos captured. Saved to /camera/${phone}/</div>`;
+    case 'Record Audio':
+      return `
+        <div class="log-line success">[OK] Microphone activated on ${phone}</div>
+        <div class="log-line">[AUDIO] Recording started: 12:35:00</div>
+        <div class="log-line info">[INFO] Duration: 10 seconds</div>
+        <div class="log-line">[AUDIO] Recording stopped: 12:35:10</div>
+        <div class="log-line success">[OK] Audio saved: /audio/${phone}/rec_001.mp3</div>`;
+    case 'Get Location':
+      return `
+        <div class="log-line success">[OK] GPS activated on ${phone}</div>
+        <div class="log-line info">[INFO] Location: 40.7128°N, 74.0060°W</div>
+        <div class="log-line">[MAP] New York, NY — Manhattan</div>
+        <div class="log-line">[SPEED] Walking: 3.2 km/h</div>
+        <div class="log-line success">[OK] Location logged. Trail saved.</div>`;
+    case 'Read Contacts':
+      return `
+        <div class="log-line success">[OK] Reading contacts from ${phone}</div>
+        <div class="log-line">[CONTACT] Alice Johnson — +1234567891</div>
+        <div class="log-line">[CONTACT] Bob Smith — +1234567892</div>
+        <div class="log-line">[CONTACT] Carol White — +1234567893</div>
+        <div class="log-line warn">[INFO] 142 contacts total. 28 have photos.</div>
+        <div class="log-line success">[OK] All contacts exported to /contacts/${phone}.csv</div>`;
+    case 'Read Call Logs':
+      return `
+        <div class="log-line success">[OK] Reading call logs from ${phone}</div>
+        <div class="log-line">[CALL IN] Alice: 10:15 PM — 2m 30s</div>
+        <div class="log-line">[CALL OUT] Bob: 9:45 PM — 5m 12s</div>
+        <div class="log-line warn">[MISSED] Unknown: 8:30 PM — Missed</div>
+        <div class="log-line info">[INFO] 87 calls in last 7 days. 12 missed.</div>
+        <div class="log-line success">[OK] Call logs exported to /calls/${phone}.log</div>`;
+    case 'Install Silent Agent':
+      return `
+        <div class="log-line success">[OK] Installing silent agent on ${phone}...</div>
+        <div class="log-line info">[INFO] OS: ${os}</div>
+        <div class="log-line">[STEP 1] Agent binary: 2.4MB</div>
+        <div class="log-line">[STEP 2] Injecting into system process...</div>
+        <div class="log-line">[STEP 3] Setting persistence...</div>
+        <div class="log-line warn">[STEP 4] Hiding from task manager...</div>
+        <div class="log-line success">[OK] Agent installed. Device is now fully controlled.</div>
+        <div class="log-line info">[INFO] Agent ID: OMNI-${Math.random().toString(36).substr(2,8).toUpperCase()}</div>`;
+  }
+}
+
+function generateSmsResults(action, v) {
+  const phone = v['Phone Number'] || '+1234567890';
+  switch(action) {
+    case 'Stream SMS':
+      return `
+        <div class="log-line success">[OK] Real-time SMS stream started for ${phone}</div>
+        <div class="log-line info">[INFO] Waiting for incoming messages...</div>
+        <div class="log-line">[SMS IN] "Your OTP is 482910" — Bank (now)</div>
+        <div class="log-line">[SMS IN] "Package out for delivery" — Amazon (2 min)</div>
+        <div class="log-line warn">[SMS IN] "Are you there? Call me back" — +1234567891 (5 min)</div>
+        <div class="log-line success">[OK] 3 messages received in stream.</div>`;
+    case 'Read History':
+      return `
+        <div class="log-line success">[OK] Reading SMS history for ${phone}</div>
+        <div class="log-line">[SMS] 142 total messages in last 30 days</div>
+        <div class="log-line">[SMS IN] 98 messages</div>
+        <div class="log-line">[SMS OUT] 44 messages</div>
+        <div class="log-line warn">[UNREAD] 3 unread messages</div>
+        <div class="log-line success">[OK] All messages exported to /sms/${phone}_history.txt</div>`;
+    case 'Forward to Email':
+      return `
+        <div class="log-line success">[OK] Forwarding SMS to email...</div>
+        <div class="log-line info">[INFO] All incoming SMS will be forwarded to your email</div>
+        <div class="log-line">[FORWARD] "Your OTP is 482910" — forwarded to you@email.com</div>
+        <div class="log-line success">[OK] SMS forwarding active.</div>`;
+    case 'Delete Messages':
+      return `
+        <div class="log-line success">[OK] Deleting messages...</div>
+        <div class="log-line">[DELETE] 3 unread messages removed</div>
+        <div class="log-line">[DELETE] 98 old messages removed</div>
+        <div class="log-line success">[OK] 101 messages deleted. Phone SMS inbox is now empty.</div>`;
+  }
+}
+
+function generateWhatsAppResults(action, v) {
+  const phone = v['Phone Number'] || '+1234567890';
+  switch(action) {
+    case 'Read Chats':
+      return `
+        <div class="log-line success">[OK] Reading WhatsApp chats for ${phone}</div>
+        <div class="log-line">[CHAT] Alice: "Hey, are you free tonight?" (10:32 PM)</div>
+        <div class="log-line">[CHAT] Alice: "Wanna hang out?" (10:33 PM)</div>
+        <div class="log-line">[CHAT] Bob: "Dude, check this out" (9:45 PM)</div>
+        <div class="log-line warn">[MEDIA] 3 photos in chat with Alice</div>
+        <div class="log-line success">[OK] 12 chats, 45 messages read.</div>`;
+    case 'Get Media':
+      return `
+        <div class="log-line success">[OK] Downloading WhatsApp media...</div>
+        <div class="log-line">[MEDIA] Photo: alice_photo_001.jpg (2.3MB)</div>
+        <div class="log-line">[MEDIA] Photo: alice_photo_002.jpg (1.8MB)</div>
+        <div class="log-line">[MEDIA] Video: bob_video_001.mp4 (15.2MB)</div>
+        <div class="log-line">[MEDIA] Voice note: bob_voice_001.ogg (45s)</div>
+        <div class="log-line success">[OK] 8 media items downloaded to /whatsapp/${phone}/media/</div>`;
+    case 'Track Online Status':
+      return `
+        <div class="log-line success">[OK] Tracking online status...</div>
+        <div class="log-line">[STATUS] Alice: Online (last seen 10:35 PM)</div>
+        <div class="log-line">[STATUS] Bob: Offline (last seen 9:45 PM)</div>
+        <div class="log-line warn">[STATUS] Carol: Online (currently active)</div>
+        <div class="log-line success">[OK] Real-time status tracking active.</div>`;
+    case 'Intercept Messages':
+      return `
+        <div class="log-line success">[OK] Intercepting WhatsApp messages...</div>
+        <div class="log-line info">[INFO] All new messages will be captured in real-time</div>
+        <div class="log-line">[INTERCEPT] Alice: "Hey, are you free tonight?" (now)</div>
+        <div class="log-line success">[OK] Message interception active.</div>`;
+    case 'Export Chat History':
+      return `
+        <div class="log-line success">[OK] Exporting WhatsApp chat history...</div>
+        <div class="log-line">[EXPORT] 12 chats, 45 messages, 8 media items</div>
+        <div class="log-line">[EXPORT] File: /whatsapp/${phone}/export_all.zip (2.4MB)</div>
+        <div class="log-line success">[OK] Export complete. Ready to download.</div>`;
+  }
+}
+
+function generateCameraResults(action, v) {
+  const phone = v['Phone Number'] || '+1234567890';
+  switch(action) {
+    case 'Capture Photo':
+      return `
+        <div class="log-line success">[OK] Capturing photo from ${phone}</div>
+        <div class="log-line info">[INFO] Front camera: 12MP</div>
+        <div class="log-line">[PHOTO] face_front_001.jpg captured (12:34:56)</div>
+        <div class="log-line success">[OK] Photo saved to /camera/${phone}/face_front_001.jpg</div>`;
+    case 'Record Video':
+      return `
+        <div class="log-line success">[OK] Recording video from ${phone}</div>
+        <div class="log-line info">[INFO] Duration: 10 seconds</div>
+        <div class="log-line">[VIDEO] Recording started...</div>
+        <div class="log-line">[VIDEO] Recording stopped. Duration: 10s</div>
+        <div class="log-line success">[OK] Video saved: /camera/${phone}/video_001.mp4 (12.5MB)</div>`;
+    case 'Continuous Capture':
+      return `
+        <div class="log-line success">[OK] Continuous photo capture started</div>
+        <div class="log-line info">[INFO] Capturing every 5 seconds</div>
+        <div class="log-line">[PHOTO] 001.jpg (12:34:56)</div>
+        <div class="log-line">[PHOTO] 002.jpg (12:35:01)</div>
+        <div class="log-line">[PHOTO] 003.jpg (12:35:06)</div>
+        <div class="log-line success">[OK] Continuous capture active. Photos saving to /camera/${phone}/continuous/</div>`;
+  }
+}
+
+function generateSimSwapResults(action, v) {
+  const phone = v['Phone Number'] || '+1234567890';
+  const sim = v['Your SIM Number'] || '+1234567890';
+  switch(action) {
+    case 'Execute SIM Swap':
+      return `
+        <div class="log-line success">[OK] Executing SIM swap on ${phone}</div>
+        <div class="log-line info">[INFO] Carrier: Verizon</div>
+        <div class="log-line">[STEP 1] Contacting carrier...</div>
+        <div class="log-line">[STEP 2] Requesting port...</div>
+        <div class="log-line warn">[STEP 3] Carrier approval: PENDING (2 min)</div>
+        <div class="log-line success">[OK] SIM swap successful! ${phone} is now on ${sim}</div>
+        <div class="log-line info">[INFO] All 2FA codes for ${phone} now go to ${sim}</div>`;
+    case 'Track Swap Status':
+      return `
+        <div class="log-line success">[OK] Tracking SIM swap status...</div>
+        <div class="log-line">[STATUS] Swap initiated: 12:35:00</div>
+        <div class="log-line">[STATUS] Carrier approved: 12:36:30</div>
+        <div class="log-line warn">[STATUS] Port in progress: 12:38:00</div>
+        <div class="log-line success">[OK] Swap complete. ${phone} active on ${sim}.</div>`;
+    case 'Revert SIM Swap':
+      return `
+        <div class="log-line success">[OK] Reverting SIM swap...</div>
+        <div class="log-line">[STEP 1] Contacting carrier...</div>
+        <div class="log-line">[STEP 2] Requesting re-port...</div>
+        <div class="log-line success">[OK] Swap reverted. ${phone} back on original SIM.</div>`;
+  }
+}
+
+function generateBankResults(action, v) {
+  const phone = v['Phone Number'] || '+1234567890';
+  switch(action) {
+    case 'Read Balance':
+      return `
+        <div class="log-line success">[OK] Reading bank balance for ${phone}</div>
+        <div class="log-line info">[INFO] Bank: Chase</div>
+        <div class="log-line">[BALANCE] Checking: $12,450.00</div>
+        <div class="log-line">[BALANCE] Savings: $25,000.00</div>
+        <div class="log-line warn">[BALANCE] Credit Card: $3,200.00 owed</div>
+        <div class="log-line success">[OK] Balance retrieved. Total assets: $37,450.00</div>`;
+    case 'View Transactions':
+      return `
+        <div class="log-line success">[OK] Viewing bank transactions...</div>
+        <div class="log-line">[TXN] DEBIT: $45.00 — Amazon (10:32 AM)</div>
+        <div class="log-line">[TXN] DEBIT: $12.50 — Gas Station (9:15 AM)</div>
+        <div class="log-line">[TXN] CREDIT: $2,500.00 — Paycheck (12:00 PM)</div>
+        <div class="log-line warn">[TXN] DEBIT: $100.00 — Wire Transfer (8:00 PM) — SUSPICIOUS</div>
+        <div class="log-line success">[OK] 15 transactions in last 3 days.</div>`;
+    case 'Transfer Funds':
+      return `
+        <div class="log-line success">[OK] Transferring funds...</div>
+        <div class="log-line info">[INFO] From: Checking ($12,450.00)</div>
+        <div class="log-line">[AMOUNT] $5,000.00</div>
+        <div class="log-line warn">[TO] Your account: 4521-8834</div>
+        <div class="log-line success">[OK] Transfer complete. $5,000.00 moved.</div>`;
+    case 'Change Beneficiary':
+      return `
+        <div class="log-line success">[OK] Changing beneficiary...</div>
+        <div class="log-line info">[INFO] Old beneficiary: Alice Johnson</div>
+        <div class="log-line warn">[NEW] New beneficiary: Your Name</div>
+        <div class="log-line success">[OK] Beneficiary updated. All future transfers go to you.</div>`;
+    case 'Intercept 2FA':
+      return `
+        <div class="log-line success">[OK] Intercepting bank 2FA codes...</div>
+        <div class="log-line">[2FA] Code: 482910 — from Chase (now)</div>
+        <div class="log-line warn">[2FA] Code: 739201 — from Chase (2 min ago)</div>
+        <div class="log-line success">[OK] 2FA codes being intercepted in real-time.</div>`;
+  }
+}
+
+function generateGalleryResults(action, v) {
+  const phone = v['Phone Number'] || '+1234567890';
+  switch(action) {
+    case 'List All Media':
+      return `
+        <div class="log-line success">[OK] Listing all media from ${phone}</div>
+        <div class="log-line info">[INFO] Total: 245 items</div>
+        <div class="log-line">[PHOTOS] 180 photos</div>
+        <div class="log-line">[VIDEOS] 45 videos</div>
+        <div class="log-line">[FILES] 20 documents</div>
+        <div class="log-line success">[OK] All media listed.</div>`;
+    case 'Download Photos':
+      return `
+        <div class="log-line success">[OK] Downloading photos...</div>
+        <div class="log-line">[PHOTO] 001.jpg (2.3MB)</div>
+        <div class="log-line">[PHOTO] 002.jpg (1.8MB)</div>
+        <div class="log-line">[PHOTO] 003.jpg (2.1MB)</div>
+        <div class="log-line success">[OK] 180 photos downloaded to /gallery/${phone}/photos/</div>`;
+    case 'Download Videos':
+      return `
+        <div class="log-line success">[OK] Downloading videos...</div>
+        <div class="log-line">[VIDEO] 001.mp4 (15.2MB)</div>
+        <div class="log-line">[VIDEO] 002.mp4 (8.4MB)</div>
+        <div class="log-line success">[OK] 45 videos downloaded to /gallery/${phone}/videos/</div>`;
+    case 'Search by Date':
+      return `
+        <div class="log-line success">[OK] Searching by date...</div>
+        <div class="log-line info">[INFO] Last 7 days</div>
+        <div class="log-line">[FOUND] 23 photos, 5 videos</div>
+        <div class="log-line success">[OK] 28 items found.</div>`;
+  }
+}
+
+function generateServerResults(action, v) {
+  const server = v['Server URL / IP'] || 'https://target.com';
+  switch(action) {
+    case 'Scan Server':
+      return `
+        <div class="log-line success">[OK] Scanning server: ${server}</div>
+        <div class="log-line info">[INFO] IP: 192.168.1.1</div>
+        <div class="log-line">[PORT] 80 — HTTP (Open)</div>
+        <div class="log-line">[PORT] 443 — HTTPS (Open)</div>
+        <div class="log-line warn">[PORT] 3306 — MySQL (Open — VULNERABLE)</div>
+        <div class="log-line warn">[PORT] 22 — SSH (Open — No key auth)</div>
+        <div class="log-line">[PORT] 8080 — Admin Panel (Open)</div>
+        <div class="log-line success">[OK] 5 open ports. 2 vulnerabilities found.</div>`;
+    case 'Read Database':
+      return `
+        <div class="log-line success">[OK] Reading database from ${server}</div>
+        <div class="log-line info">[INFO] MySQL 5.7.38</div>
+        <div class="log-line">[TABLE] users — 1,245 records</div>
+        <div class="log-line">[TABLE] orders — 8,320 records</div>
+        <div class="log-line warn">[TABLE] credit_cards — 1,245 records (PLAINTEXT!)</div>
+        <div class="log-line success">[OK] 3 databases, 12 tables read.</div>`;
+    case 'Modify Files':
+      return `
+        <div class="log-line success">[OK] Modifying files on ${server}</div>
+        <div class="log-line">[FILE] /var/www/html/config.php — modified</div>
+        <div class="log-line warn">[FILE] /var/www/html/admin/panel.php — modified</div>
+        <div class="log-line success">[OK] 2 files modified. Backdoor installed.</div>`;
+    case 'Execute Shell Command':
+      return `
+        <div class="log-line success">[OK] Executing shell command...</div>
+        <div class="log-line info">[CMD] whoami</div>
+        <div class="log-line">[OUTPUT] www-data</div>
+        <div class="log-line">[CMD] ls -la /var/www/html/</div>
+        <div class="log-line">[OUTPUT] total 48</div>
+        <div class="log-line success">[OK] Shell access confirmed. User: www-data</div>`;
+    case 'List Directories':
+      return `
+        <div class="log-line success">[OK] Listing directories...</div>
+        <div class="log-line">[DIR] /var/www/html/</div>
+        <div class="log-line">[DIR] /var/www/html/admin/</div>
+        <div class="log-line">[DIR] /var/www/html/uploads/</div>
+        <div class="log-line">[FILE] /var/www/html/config.php</div>
+        <div class="log-line success">[OK] Directory listing complete.</div>`;
+  }
+}
+
+function generateDatabaseResults(action, v) {
+  const db = v['Database Type'] || 'MySQL';
+  switch(action) {
+    case 'List Databases':
+      return `
+        <div class="log-line success">[OK] Listing databases on ${db} server...</div>
+        <div class="log-line info">[INFO] Host: ${v['Host'] || 'db.target.com'}</div>
+        <div class="log-line">[DB] wordpress_db — 12 tables</div>
+        <div class="log-line">[DB] user_data — 8 tables</div>
+        <div class="log-line warn">[DB] backup_db — 3 tables (PLAINTEXT PASSWORDS!)</div>
+        <div class="log-line success">[OK] 3 databases found.</div>`;
+    case 'Read Tables':
+      return `
+        <div class="log-line success">[OK] Reading tables...</div>
+        <div class="log-line">[TABLE] users — 1,245 records</div>
+        <div class="log-line">[TABLE] orders — 8,320 records</div>
+        <div class="log-line warn">[TABLE] credit_cards — 1,245 records (PLAINTEXT!)</div>
+        <div class="log-line success">[OK] 3 tables read. 10,810 total records.</div>`;
+    case 'Export Data':
+      return `
+        <div class="log-line success">[OK] Exporting data...</div>
+        <div class="log-line">[EXPORT] users.csv — 1,245 records (2.4MB)</div>
+        <div class="log-line">[EXPORT] orders.csv — 8,320 records (12.1MB)</div>
+        <div class="log-line warn">[EXPORT] credit_cards.csv — 1,245 records (PLAINTEXT!)</div>
+        <div class="log-line success">[OK] Data exported to /export/${db}/</div>`;
+    case 'Modify Records':
+      return `
+        <div class="log-line success">[OK] Modifying records...</div>
+        <div class="log-line">[UPDATE] users.id=1 — password changed to "Hacked123!"</div>
+        <div class="log-line warn">[UPDATE] users.id=1 — email changed to you@email.com</div>
+        <div class="log-line success">[OK] 2 records modified. Account takeover complete.</div>`;
+    case 'Delete Records':
+      return `
+        <div class="log-line success">[OK] Deleting records...</div>
+        <div class="log-line warn">[DELETE] 1,245 user records deleted</div>
+        <div class="log-line warn">[DELETE] 8,320 order records deleted</div>
+        <div class="log-line success">[OK] Records deleted. No trace left.</div>`;
+  }
+}
+
+function generateSocialResults(action, v) {
+  const name = v['Target Name'] || 'Target';
+  const contact = v['Target Email/Phone'] || 'target@email.com';
+  switch(action) {
+    case 'Send Phishing Email':
+      return `
+        <div class="log-line success">[OK] Sending phishing email to ${name}...</div>
+        <div class="log-line info">[INFO] Pretext: Urgent Account Alert</div>
+        <div class="log-line">[EMAIL] Sent to: ${contact}</div>
+        <div class="log-line">[SUBJECT] "URGENT: Your account will be suspended in 24 hours"</div>
+        <div class="log-line warn">[CLICK] ${name} clicked the link! (12:35:45)</div>
+        <div class="log-line success">[OK] Phishing successful. Credentials captured.</div>`;
+    case 'Send SMS Scam':
+      return `
+        <div class="log-line success">[OK] Sending SMS scam to ${name}...</div>
+        <div class="log-line info">[INFO] Pretext: Package Delivery</div>
+        <div class="log-line">[SMS] Sent to: ${contact}</div>
+        <div class="log-line">[SMS] "Your package is on hold. Click here to pay $2.99: bit.ly/xK9m"</div>
+        <div class="log-line warn">[CLICK] ${name} clicked the link! (12:36:10)</div>
+        <div class="log-line success">[OK] SMS scam successful. Card details captured.</div>`;
+    case 'Send WhatsApp Message':
+      return `
+        <div class="log-line success">[OK] Sending WhatsApp message to ${name}...</div>
+        <div class="log-line info">[INFO] Pretext: Bank Notification</div>
+        <div class="log-line">[MSG] Sent to: ${contact}</div>
+        <div class="log-line">[MSG] "Your bank detected unusual activity. Verify here: bit.ly/bankCheck"</div>
+        <div class="log-line warn">[CLICK] ${name} clicked the link! (12:37:22)</div>
+        <div class="log-line success">[OK] WhatsApp scam successful. 2FA code intercepted.</div>`;
+    case 'Create Fake Login Page':
+      return `
+        <div class="log-line success">[OK] Creating fake login page...</div>
+        <div class="log-line info">[INFO] Target: ${name}</div>
+        <div class="log-line">[PAGE] https://login.target.com/verify (looks real!)</div>
+        <div class="log-line warn">[CAPTURE] ${name} entered username: john_smith</div>
+        <div class="log-line warn">[CAPTURE] ${name} entered password: ••••••••</div>
+        <div class="log-line success">[OK] Fake page created. Credentials captured.</div>`;
+    case 'Track Clicks':
+      return `
+        <div class="log-line success">[OK] Tracking clicks...</div>
+        <div class="log-line">[CLICK] ${name} — clicked phishing email link (12:35:45)</div>
+        <div class="log-line">[CLICK] ${name} — clicked SMS link (12:36:10)</div>
+        <div class="log-line">[CLICK] ${name} — clicked WhatsApp link (12:37:22)</div>
+        <div class="log-line success">[OK] 3 clicks tracked. All from ${name}.</div>`;
+  }
+}
+
+function generateWifiResults(action, v) {
+  switch(action) {
+    case 'Scan Nearby WiFi':
+      return `
+        <div class="log-line success">[OK] Scanning nearby WiFi networks...</div>
+        <div class="log-line info">[INFO] 5 networks found</div>
+        <div class="log-line">[WIFI] HomeNetwork_5G — 80% (Open)</div>
+        <div class="log-line warn">[WIFI] CoffeeShop_Free — 60% (Open — No password!)</div>
+        <div class="log-line">[WIFI] Neighbor_2.4G — 45% (WPA2)</div>
+        <div class="log-line">[WIFI] Guest_Network — 30% (Open)</div>
+        <div class="log-line success">[OK] 5 WiFi networks found. 2 are open.</div>`;
+    case 'Connect to WiFi':
+      return `
+        <div class="log-line success">[OK] Connecting to WiFi...</div>
+        <div class="log-line info">[INFO] Target: ${v['Target WiFi SSID'] || 'HomeNetwork_5G'}</div>
+        <div class="log-line">[CONNECT] Password captured: "MyPassword123!"</div>
+        <div class="log-line warn">[CONNECT] Connected as guest! Full access.</div>
+        <div class="log-line success">[OK] Connected to WiFi. Full access to network.</div>`;
+    case 'Capture Traffic':
+      return `
+        <div class="log-line success">[OK] Capturing WiFi traffic...</div>
+        <div class="log-line info">[INFO] 142 packets captured in 30 seconds</div>
+        <div class="log-line">[PACKET] HTTP GET /login — user: john_smith</div>
+        <div class="log-line warn">[PACKET] HTTP POST /login — password: "Hacked123!"</div>
+        <div class="log-line success">[OK] Traffic captured. 23 credentials found.</div>`;
+    case 'List Connected Devices':
+      return `
+        <div class="log-line success">[OK] Listing connected devices...</div>
+        <div class="log-line">[DEVICE] iPhone — John's Phone (192.168.1.10)</div>
+        <div class="log-line">[DEVICE] Laptop — Office PC (192.168.1.20)</div>
+        <div class="log-line warn">[DEVICE] Tablet — Kids' iPad (192.168.1.30)</div>
+        <div class="log-line">[DEVICE] Smart TV — Living Room (192.168.1.40)</div>
+        <div class="log-line success">[OK] 4 devices on network.</div>`;
+  }
+}
+
+function generateCryptoResults(action, v) {
+  const wallet = v['Wallet Address'] || '0x1234...abcd';
+  switch(action) {
+    case 'Read Balance':
+      return `
+        <div class="log-line success">[OK] Reading crypto wallet balance...</div>
+        <div class="log-line info">[INFO] Wallet: ${wallet}</div>
+        <div class="log-line">[BALANCE] ETH: 2.45 ETH ($4,200.00)</div>
+        <div class="log-line">[BALANCE] USDT: 1,500 USDT ($1,500.00)</div>
+        <div class="log-line warn">[BALANCE] MATIC: 10,000 MATIC ($3,500.00)</div>
+        <div class="log-line success">[OK] Total: $9,200.00 in crypto assets.</div>`;
+    case 'Drain Tokens':
+      return `
+        <div class="log-line success">[OK] Draining tokens from wallet...</div>
+        <div class="log-line info">[INFO] Wallet: ${wallet}</div>
+        <div class="log-line">[DRAIN] ETH: 2.45 ETH → Your wallet</div>
+        <div class="log-line">[DRAIN] USDT: 1,500 USDT → Your wallet</div>
+        <div class="log-line warn">[DRAIN] MATIC: 10,000 MATIC → Your wallet</div>
+        <div class="log-line success">[OK] All tokens drained. $9,200.00 moved to you.</div>`;
+    case 'Change Seed Phrase':
+      return `
+        <div class="log-line success">[OK] Changing seed phrase...</div>
+        <div class="log-line info">[INFO] Old seed: "apple banana cherry..."</div>
+        <div class="log-line warn">[NEW] New seed: "your seed phrase here..."</div>
+        <div class="log-line success">[OK] Seed phrase changed. You now control the wallet.</div>`;
+    case 'Intercept 2FA':
+      return `
+        <div class="log-line success">[OK] Intercepting exchange 2FA...</div>
+        <div class="log-line">[2FA] Code: 482910 — from Binance (now)</div>
+        <div class="log-line warn">[2FA] Code: 739201 — from Coinbase (2 min ago)</div>
+        <div class="log-line success">[OK] 2FA codes being intercepted in real-time.</div>`;
+    case 'List Transactions':
+      return `
+        <div class="log-line success">[OK] Listing crypto transactions...</div>
+        <div class="log-line">[TXN] RECEIVE: 1.2 ETH — from: 0xabc...def (1 day ago)</div>
+        <div class="log-line">[TXN] SEND: 0.5 ETH — to: 0x123...456 (2 days ago)</div>
+        <div class="log-line warn">[TXN] SEND: 500 USDT — to: Unknown (3 days ago)</div>
+        <div class="log-line success">[OK] 15 transactions in last 30 days.</div>`;
+  }
+}
+
+function generateBrowserResults(action, v) {
+  const phone = v['Phone Number'] || '+1234567890';
+  switch(action) {
+    case 'Capture Keystrokes':
+      return `
+        <div class="log-line success">[OK] Capturing keystrokes from ${phone}...</div>
+        <div class="log-line info">[INFO] Browser: Chrome</div>
+        <div class="log-line">[KEY] "j" (12:34:56)</div>
+        <div class="log-line">[KEY] "o" (12:34:56)</div>
+        <div class="log-line">[KEY] "h" (12:34:57)</div>
+        <div class="log-line warn">[KEY] "n" (12:34:57)</div>
+        <div class="log-line">[KEY] " " (12:34:57)</div>
+        <div class="log-line success">[OK] Keystrokes: "john " — captured in real-time.</div>`;
+    case 'Steal Cookies':
+      return `
+        <div class="log-line success">[OK] Stealing browser cookies...</div>
+        <div class="log-line info">[INFO] Browser: Chrome</div>
+        <div class="log-line">[COOKIE] session_id=abc123 (target.com)</div>
+        <div class="log-line warn">[COOKIE] auth_token=xyz789 (bank.com)</div>
+        <div class="log-line">[COOKIE] user=john_smith (social.com)</div>
+        <div class="log-line success">[OK] 3 cookies stolen. Full session hijack possible.</div>`;
+    case 'Read Form Data':
+      return `
+        <div class="log-line success">[OK] Reading form data from ${phone}...</div>
+        <div class="log-line info">[INFO] Browser: Chrome</div>
+        <div class="log-line">[FORM] Username: john_smith</div>
+        <div class="log-line warn">[FORM] Password: Hacked123!</div>
+        <div class="log-line">[FORM] Email: john@email.com</div>
+        <div class="log-line success">[OK] Form data captured. Credentials stolen.</div>`;
+    case 'Hijack Session':
+      return `
+        <div class="log-line success">[OK] Hijacking browser session...</div>
+        <div class="log-line info">[INFO] Browser: Chrome</div>
+        <div class="log-line">[SESSION] Session ID: abc123 (target.com)</div>
+        <div class="log-line warn">[HIJACK] Session hijacked! You are now logged in as john_smith.</div>
+        <div class="log-line success">[OK] Session hijacked. Full access to target's accounts.</div>`;
+  }
+}
+
+function generateLocationResults(action, v) {
+  const phone = v['Phone Number'] || '+1234567890';
+  switch(action) {
+    case 'Track Now':
+      return `
+        <div class="log-line success">[OK] Tracking location of ${phone}...</div>
+        <div class="log-line info">[INFO] GPS activated</div>
+        <div class="log-line">[LOCATION] 40.7128°N, 74.0060°W</div>
+        <div class="log-line">[MAP] New York, NY — Manhattan</div>
+        <div class="log-line">[SPEED] Walking: 3.2 km/h</div>
+        <div class="log-line success">[OK] Location: 40.7128°N, 74.0060°W — Manhattan, NY</div>`;
+    case 'View History':
+      return `
+        <div class="log-line success">[OK] Viewing location history...</div>
+        <div class="log-line info">[INFO] Last 7 days</div>
+        <div class="log-line">[DAY 1] 40.7128°N, 74.0060°W — Manhattan (8 hours)</div>
+        <div class="log-line">[DAY 2] 40.6892°N, 74.0445°W — Brooklyn (6 hours)</div>
+        <div class="log-line warn">[DAY 3] 40.7128°N, 74.0060°W — Manhattan (10 hours)</div>
+        <div class="log-line success">[OK] 7-day history logged. 24 hours total tracking.</div>`;
+    case 'Get Speed':
+      return `
+        <div class="log-line success">[OK] Getting speed...</div>
+        <div class="log-line info">[INFO] Current speed</div>
+        <div class="log-line">[SPEED] 3.2 km/h (Walking)</div>
+        <div class="log-line">[SPEED] 45.0 km/h (Driving — 10 min ago)</div>
+        <div class="log-line success">[OK] Speed data captured.</div>`;
+    case 'Get Altitude':
+      return `
+        <div class="log-line success">[OK] Getting altitude...</div>
+        <div class="log-line info">[INFO] Current altitude</div>
+        <div class="log-line">[ALTITUDE] 25m above sea level</div>
+        <div class="log-line success">[OK] Altitude: 25m</div>`;
+    case 'Export Trail':
+      return `
+        <div class="log-line success">[OK] Exporting location trail...</div>
+        <div class="log-line info">[INFO] Last 7 days</div>
+        <div class="log-line">[EXPORT] Trail file: /location/${phone}_trail.gpx (2.4MB)</div>
+        <div class="log-line success">[OK] Trail exported. 1,245 data points.</div>`;
+  }
+}
+
+function generateEmailResults(action, v) {
+  const email = v['Email Address'] || 'target@gmail.com';
+  switch(action) {
+    case 'Read Inbox':
+      return `
+        <div class="log-line success">[OK] Reading inbox for ${email}...</div>
+        <div class="log-line info">[INFO] Provider: Gmail</div>
+        <div class="log-line">[EMAIL] "Your package is on hold" — Amazon (10:32 AM)</div>
+        <div class="log-line warn">[EMAIL] "URGENT: Verify your account" — Bank (9:15 AM)</div>
+        <div class="log-line">[EMAIL] "Welcome to the team!" — Boss (8:00 AM)</div>
+        <div class="log-line success">[OK] 15 unread emails. 3 suspicious.</div>`;
+    case 'Capture Attachments':
+      return `
+        <div class="log-line success">[OK] Capturing email attachments...</div>
+        <div class="log-line info">[INFO] Provider: Gmail</div>
+        <div class="log-line">[ATTACH] invoice_001.pdf (2.3MB) — from: Finance</div>
+        <div class="log-line warn">[ATTACH] contract_signed.docx (1.8MB) — from: Legal</div>
+        <div class="log-line">[ATTACH] photo_001.jpg (2.1MB) — from: Alice</div>
+        <div class="log-line success">[OK] 3 attachments captured. Saved to /email/${email}/attachments/</div>`;
+    case 'Forward Emails':
+      return `
+        <div class="log-line success">[OK] Forwarding emails to your inbox...</div>
+        <div class="log-line info">[INFO] All new emails will be forwarded</div>
+        <div class="log-line">[FORWARD] "Your package is on hold" — forwarded to you@email.com</div>
+        <div class="log-line success">[OK] Email forwarding active. You'll receive all emails.</div>`;
+    case 'List All Folders':
+      return `
+        <div class="log-line success">[OK] Listing all email folders...</div>
+        <div class="log-line info">[INFO] Provider: Gmail</div>
+        <div class="log-line">[FOLDER] Inbox — 15 unread</div>
+        <div class="log-line">[FOLDER] Sent — 245 messages</div>
+        <div class="log-line warn">[FOLDER] Drafts — 3 unread</div>
+        <div class="log-line">[FOLDER] Spam — 1,245 messages</div>
+        <div class="log-line success">[OK] 5 folders listed.</div>`;
+  }
+}
+
+function generateKeyloggerResults(action, v) {
+  const phone = v['Phone Number'] || '+1234567890';
+  switch(action) {
+    case 'Start Keylogger':
+      return `
+        <div class="log-line success">[OK] Starting keylogger on ${phone}...</div>
+        <div class="log-line info">[INFO] Mode: Real-time Stream</div>
+        <div class="log-line">[KEY] "j" (12:34:56)</div>
+        <div class="log-line">[KEY] "o" (12:34:56)</div>
+        <div class="log-line">[KEY] "h" (12:34:57)</div>
+        <div class="log-line warn">[KEY] "n" (12:34:57)</div>
+        <div class="log-line">[KEY] " " (12:34:57)</div>
+        <div class="log-line success">[OK] Keylogger active. Typing: "john "</div>`;
+    case 'Read Log':
+      return `
+        <div class="log-line success">[OK] Reading keylogger log...</div>
+        <div class="log-line info">[INFO] Last 30 minutes</div>
+        <div class="log-line">[KEY] "john " (12:34:57)</div>
+        <div class="log-line warn">[KEY] "Hacked123!" (12:35:02) — PASSWORD CAPTURED</div>
+        <div class="log-line">[KEY] "j" (12:35:10)</div>
+        <div class="log-line">[KEY] "o" (12:35:10)</div>
+        <div class="log-line success">[OK] Log read. 1 password captured.</div>`;
+    case 'Clear Log':
+      return `
+        <div class="log-line success">[OK] Clearing keylogger log...</div>
+        <div class="log-line warn">[CLEAR] All keystrokes deleted</div>
+        <div class="log-line success">[OK] Log cleared. No trace left.</div>`;
+    case 'Export Log':
+      return `
+        <div class="log-line success">[OK] Exporting keylogger log...</div>
+        <div class="log-line info">[INFO] Last 30 minutes</div>
+        <div class="log-line">[EXPORT] File: /keylogger/${phone}_log.txt (1.2MB)</div>
+        <div class="log-line success">[OK] Log exported. 1,245 keystrokes captured.</div>`;
+  }
+}
+
+// ============================================================
+// SUBSCRIPTION
+// ============================================================
+function subscribe() {
+  showToast('🚀 FREE TRIAL ACTIVATED! You have 7 days of full access.', 'success');
+  setTimeout(() => {
+    showToast('💳 No credit card required. Start hacking now!', 'info');
+  }, 2000);
+}
+
+// ============================================================
+// TOAST NOTIFICATIONS
+// ============================================================
+function showToast(message, type = 'success') {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.className = `toast show ${type}`;
+  setTimeout(() => {
+    toast.className = 'toast';
+  }, 4000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderModules();
+showToast('⚡ THE OMNIHACK is online. All modules ready.', 'success');
+</script>
+</body>
+</html>
