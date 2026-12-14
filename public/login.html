@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMNIHACK — Login</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: #0a0a0f;
+  color: #e0e0e0;
+  font-family: 'Courier New', monospace;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.container {
+  background: #12121a;
+  border: 1px solid #00ff41;
+  border-radius: 12px;
+  padding: 40px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 0 30px rgba(0,255,65,0.3);
+}
+h1 { color: #00ff41; text-align: center; font-size: 1.8em; margin-bottom: 10px; letter-spacing: 3px; }
+.subtitle { text-align: center; color: #6a6a7a; font-size: 0.85em; margin-bottom: 30px; }
+.form-group { margin-bottom: 20px; }
+label { display: block; color: #6a6a7a; font-size: 0.85em; margin-bottom: 5px; }
+input {
+  width: 100%;
+  padding: 12px 15px;
+  background: #0a0a0f;
+  border: 1px solid #1e1e2e;
+  border-radius: 5px;
+  color: #e0e0e0;
+  font-family: inherit;
+  font-size: 0.95em;
+}
+input:focus { outline: none; border-color: #00ff41; }
+.btn {
+  width: 100%;
+  padding: 14px;
+  background: #00ff41;
+  color: #000;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: bold;
+  margin-top: 10px;
+}
+.btn:hover { box-shadow: 0 0 20px rgba(0,255,65,0.5); }
+.btn-secondary { background: #1e1e2e; color: #e0e0e0; margin-top: 10px; }
+.msg { text-align: center; margin-top: 15px; font-size: 0.85em; }
+.msg.error { color: #ff0040; }
+.msg.success { color: #00ff41; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>⚡ OMNIHACK</h1>
+  <p class="subtitle">Sign in to access your victims</p>
+  
+  <div class="form-group">
+    <label>Username</label>
+    <input type="text" id="username" placeholder="your_name">
+  </div>
+  
+  <div class="form-group">
+    <label>3-Number Code</label>
+    <input type="text" id="code" placeholder="123" maxlength="3">
+  </div>
+  
+  <button class="btn" onclick="login()">LOGIN</button>
+  <button class="btn btn-secondary" onclick="signup()">CREATE ACCOUNT</button>
+  
+  <div class="msg" id="msg"></div>
+</div>
+
+<script>
+function showMsg(text, type) {
+  const msg = document.getElementById('msg');
+  msg.textContent = text;
+  msg.className = `msg ${type}`;
+}
+
+async function login() {
+  const username = document.getElementById('username').value.trim();
+  const code = document.getElementById('code').value.trim();
+  if (!username || !code) {
+    showMsg('Enter username and code', 'error');
+    return;
+  }
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, code })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      localStorage.setItem('omnihack_token', data.token);
+      showMsg('Logged in! Redirecting...', 'success');
+      setTimeout(() => window.location.href = `/dashboard/${username}`, 1000);
+    } else {
+      showMsg(data.error || 'Login failed', 'error');
+    }
+  } catch(e) {
+    showMsg('Connection error', 'error');
+  }
+}
+
+async function signup() {
+  const username = document.getElementById('username').value.trim();
+  const code = document.getElementById('code').value.trim();
+  if (!username || !code) {
+    showMsg('Enter username and code', 'error');
+    return;
+  }
+  if (code.length !== 3) {
+    showMsg('Code must be 3 numbers', 'error');
+    return;
+  }
+  try {
+    const res = await fetch('/api/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, code })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      localStorage.setItem('omnihack_token', data.token);
+      showMsg('Account created! Redirecting...', 'success');
+      setTimeout(() => window.location.href = `/dashboard/${username}`, 1000);
+    } else {
+      showMsg(data.error || 'Signup failed', 'error');
+    }
+  } catch(e) {
+    showMsg('Connection error', 'error');
+  }
+}
+</script>
+</body>
+</html>
