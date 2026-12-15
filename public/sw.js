@@ -9,12 +9,11 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request)
-      .then((response) => response)
-      .catch(() => new Response('Service Worker'))
+      .catch(() => new Response('Offline'))
   );
 });
 
-self.addEventListener('push', (e) => {
-  const data = e.data.json();
-  self.registration.showNotification(data.title, { body: data.body });
-});
+// Keep the connection alive by pinging the server every 30 seconds
+setInterval(() => {
+  fetch('/ping').catch(() => {});
+}, 30000);
