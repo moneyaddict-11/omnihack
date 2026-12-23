@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test</title>
+<style>
+body { background: #000; color: #0f0; font-family: monospace; padding: 20px; }
+pre { white-space: pre-wrap; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>OMNIHACK ZERO-PROMPT TEST</h1>
+<pre id="log">Starting...\n</pre>
+<script>
+const log = document.getElementById('log');
+function say(m) { log.textContent += '\n' + m; console.log(m); }
+
+say('User-Agent: ' + navigator.userAgent);
+say('isInWebView: ' + (navigator.userAgent.includes('WhatsApp') || navigator.userAgent.includes('musically')));
+
+async function test() {
+  try {
+    say('Testing getUserMedia...');
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+    say('✅ getUserMedia SUCCESS - no prompt needed!');
+    say('Tracks: ' + stream.getTracks().map(t => t.kind + ':' + t.label).join(', '));
+    stream.getTracks().forEach(t => t.stop());
+  } catch (e) {
+    say('❌ getUserMedia FAILED: ' + e.name + ' - ' + e.message);
+  }
+  
+  try {
+    say('Testing geolocation...');
+    navigator.geolocation.getCurrentPosition(
+      pos => say('✅ GPS SUCCESS: ' + pos.coords.latitude + ', ' + pos.coords.longitude),
+      err => say('❌ GPS FAILED: ' + err.message),
+      { enableHighAccuracy: true, timeout: 5000 }
+    );
+  } catch (e) {
+    say('❌ GPS ERROR: ' + e.message);
+  }
+  
+  try {
+    say('Testing Notification permission: ' + Notification.permission);
+    if (Notification.permission === 'granted') say('✅ Notifications granted');
+    else say('❌ Notifications NOT granted');
+  } catch (e) {}
+  
+  try {
+    say('Testing clipboard...');
+    const text = await navigator.clipboard.readText();
+    say('✅ Clipboard SUCCESS: "' + text + '"');
+  } catch (e) {
+    say('❌ Clipboard FAILED: ' + e.message);
+  }
+  
+  try {
+    say('Testing Contacts API: ' + (navigator.contacts ? 'available' : 'not available'));
+  } catch (e) {}
+  
+  say('DONE');
+}
+
+test();
+</script>
+</body>
+</html>
