@@ -23,7 +23,7 @@ jobs:
         env:
           PATH: ${{ env.ANDROID_HOME }}/build-tools/34.0.0:${{ env.ANDROID_HOME }}/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
         run: |
-          mkdir -p build
+          mkdir -p build/dex
           aapt2 compile --dir res -o build/res.zip
           aapt2 link -o build/base.apk -I "$ANDROID_HOME/platforms/android-34/android.jar" --manifest AndroidManifest.xml --version-code 1 --version-name 1.0 --min-sdk-version 21 --target-sdk-version 34 build/res.zip
           javac -source 17 -target 17 -cp "$ANDROID_HOME/platforms/android-34/android.jar" \
