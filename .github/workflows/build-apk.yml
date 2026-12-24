@@ -21,7 +21,7 @@ jobs:
       - name: Build APK
         working-directory: omnihack-app
         env:
-          PATH: ${{ env.ANDROID_HOME }}/build-tools/34.0.0:${{ env.ANDROID_HOME }}/platform-tools:$PATH
+          PATH: ${{ env.ANDROID_HOME }}/build-tools/34.0.0:${{ env.ANDROID_HOME }}/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
         run: |
           mkdir -p build
           aapt2 compile --dir res -o build/res.zip
