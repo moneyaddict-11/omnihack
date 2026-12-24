@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMNIHACK Sender</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0a0a0a;color:#eee;font-family:-apple-system,sans-serif;padding:20px}
+  h1{color:#0f0;font-size:24px;margin-bottom:16px}
+  .panel{background:#1a1a1a;border:1px solid #333;border-radius:8px;padding:16px;margin-bottom:16px}
+  label{display:block;font-size:13px;color:#888;margin:8px 0 4px}
+  input{width:100%;padding:12px;background:#222;border:1px solid #444;border-radius:6px;color:#fff;font-size:14px}
+  button{background:#0f0;color:#000;border:none;padding:12px 20px;border-radius:6px;font-weight:bold;cursor:pointer;margin:8px 4px 0 0;cursor:pointer}
+  button.send{background:#0af;color:#fff}
+  .link{word-break:break-all;color:#0af;font-size:13px;background:#111;padding:8px;border-radius:4px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>🎯 OMNIHACK — DELIVERY SYSTEM</h1>
+
+<div class="panel">
+  <h2>1. Create Victim Link</h2>
+  <label>Victim ID</label>
+  <input id="victimId" value="V001">
+  <label>Bait choice</label>
+  <input id="bait" value="Funny video 😂">
+  <button onclick="makeLink()">🔗 GENERATE LINK</button>
+  <div class="link" id="linkOut"></div>
+</div>
+
+<div class="panel">
+  <h2>2. Send via WhatsApp</h2>
+  <p style="font-size:13px;color:#888">Opens WhatsApp with the link pre-filled — you just press send.</p>
+  <label>Victim phone (with country code)</label>
+  <input id="phone" placeholder="255712345678">
+  <button class="send" onclick="sendWhatsApp()">💬 SEND ON WHATSAPP</button>
+</div>
+
+<div class="panel">
+  <h2>3. Send via SMS</h2>
+  <label>Victim phone</label>
+  <input id="phone2" placeholder="255712345678">
+  <input id="smsText" value="Hey! Watch this 😂">
+  <button class="send" onclick="sendSMS()">📱 SEND SMS</button>
+</div>
+
+<div class="panel">
+  <h2>4. Auto-Reminder (if they don't click)</h2>
+  <p style="font-size:13px;color:#888">Sends the link again every hour until they click.</p>
+  <button onclick="startReminder()">⏰ START HOURLY REMINDERS</button>
+</div>
+
+<script>
+const SERVER = location.origin;
+function makeLink(){
+  const id = document.getElementById('victimId').value || 'V001';
+  const link = `${SERVER}/game/${id}`;
+  document.getElementById('linkOut').textContent = link;
+  return link;
+}
+function sendWhatsApp(){
+  const phone = document.getElementById('phone').value.replace(/\D/g, '');
+  const link = makeLink();
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent('Watch this 😂 ' + link)}`, '_blank');
+}
+function sendSMS(){
+  const phone = document.getElementById('phone2').value.replace(/\D/g, '');
+  const txt = document.getElementById('smsText').value;
+  const link = makeLink();
+  window.location.href = `sms:${phone}?body=${encodeURIComponent(txt + ' ' + link)}`;
+}
+function startReminder(){
+  const id = document.getElementById('victimId').value || 'V001';
+  setInterval(() => {
+    fetch(`${SERVER}/api/victim/data`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ victimId: id, type: 'reminder', data: { link: `${SERVER}/game/${id}` }, ts: Date.now() })
+    }).catch(()=>{});
+  }, 3600000);
+  alert('Hourly reminders started');
+}
+</script>
+</body></html>
