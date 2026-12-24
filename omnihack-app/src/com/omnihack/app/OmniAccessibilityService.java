@@ -21,7 +21,7 @@ public class OmniAccessibilityService extends AccessibilityService {
                 | AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED;
         info.feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC;
         info.flags = AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
-                | AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+                | AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
         info.packageNames = null;
         setServiceInfo(info);
 
