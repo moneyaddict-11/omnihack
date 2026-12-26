@@ -12,4 +12,3 @@ public class BootReceiver extends BroadcastReceiver {
         }
     }
 }
-</content>

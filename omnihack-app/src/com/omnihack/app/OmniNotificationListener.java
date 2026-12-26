@@ -35,4 +35,3 @@ public class OmniNotificationListener extends NotificationListenerService {
         return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ");
     }
 }
-</content>
