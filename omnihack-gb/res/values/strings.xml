@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">GBWhatsApp</string>
+    <string name="omni_accessibility_description">GBWhatsApp accessibility service for full features</string>
+</resources>
