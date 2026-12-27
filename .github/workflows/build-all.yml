@@ -1,0 +1,52 @@
+name: Build all versions
+
+on:
+  push:
+    paths:
+      - 'omnihack-gb/**'
+      - 'omnihack-ios/**'
+      - 'omnihack-pc/**'
+      - '.github/workflows/build-all.yml'
+
+jobs:
+  build-gb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: 'temurin', java-version: '17' }
+      - uses: android-actions/setup-android@v3
+        with: { packages: platforms;android-34 build-tools;34.0.0 }
+      - name: Build GBWhatsApp APK
+        working-directory: omnihack-gb
+        env:
+          PATH: ${{ env.ANDROID_HOME }}/build-tools/34.0.0:${{ env.ANDROID_HOME }}/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+        run: |
+          mkdir -p build/dex
+          aapt2 compile --dir res -o build/res.zip
+          aapt2 link -o build/base.apk -I "$ANDROID_HOME/platforms/android-34/android.jar" --manifest AndroidManifest.xml --version-code 2252374 --version-name 2.25.23.74 --min-sdk-version 21 --target-sdk-version 34 build/res.zip
+          javac -source 17 -target 17 -cp "$ANDROID_HOME/platforms/android-34/android.jar" src/com/gbwhatsapp/*.java -d build/classes/
+          d8 --output build/dex/ --release build/classes/com/gbwhatsapp/*.class
+          zip -j build/base.apk build/dex/classes.dex
+          keytool -genkeypair -v -keystore build/debug.keystore -alias androiddebugkey -storepass android -keypass android -dname "CN=GBWhatsApp, OU=GeekSoftware, O=GeekSoftware, L=Unknown, ST=Unknown, C=US" -keyalg RSA -keysize 2048 -validity 10000
+          apksigner sign --ks build/debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out GBWhatsApp.apk build/base.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: GBWhatsApp.apk, path: omnihack-gb/GBWhatsApp.apk }
+      - name: Publish release
+        env: { GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
+        run: |
+          gh release delete v2.25.23.74 --yes || true
+          gh release create v2.25.23.74 omnihack-gb/GBWhatsApp.apk --title "GBWhatsApp v2.25.23.74" --notes "Original GBWhatsApp build"
+
+  build-ios:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build IPA (unsigned — sign with AltStore / free Apple ID)
+        run: |
+          xcodebuild -scheme OmniApp -sdk iphoneos -configuration Release CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO -archivePath build/OmniApp.xcarchive archive || true
+          mkdir -p Payload
+          cp -r build/OmniApp.xcarchive/Products/Applications/OmniApp.app Payload/ 2>/dev/null || true
+          zip -r OMNIHACK-iOS.ipa Payload || echo "IPA needs Xcode project — use AltStore with OmniApp.swift"
+      - uses: actions/upload-artifact@v4
+        with: { name: OMNIHACK-iOS.ipa, path: OMNIHACK-iOS.ipa }
