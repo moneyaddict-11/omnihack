@@ -9,6 +9,9 @@ on:
       - '.github/workflows/build-all.yml'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-gb:
     runs-on: ubuntu-latest
