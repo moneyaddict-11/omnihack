@@ -1,0 +1,16 @@
+name: Ping Render
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake Render
+        run: |
+          for i in 1 2 3; do
+            curl -s --max-time 30 https://omnihack-szgw.onrender.com/ping && echo " ping OK" && break || sleep 10
+          done
