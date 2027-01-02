@@ -113,7 +113,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(700px 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-let mode = 'login', token = localStorage.getItem('omni_token') || '', selected = null, map = null, marker = null, lastSeen = {};
+let mode = 'login', token = localStorage.getItem('omni_token') || '', selected = location.pathname.split('/').pop() || null, map = null, marker = null, lastSeen = {};
 
 function beep(freq, dur){
   try {
@@ -146,6 +146,7 @@ function enter(){
   $('uName').textContent = token.split(':')[0];
   loadVictims();
   setInterval(loadVictims, 5000);
+  poll();
   setInterval(poll, 2000);
 }
 async function api(path, opts){
